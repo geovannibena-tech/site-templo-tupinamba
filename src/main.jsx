@@ -1736,37 +1736,37 @@ function App() {
         </header>
 
         <nav className="menu">
-          <button onClick={() => setPagina('dashboard')}>
+          <button aria-current={pagina === 'dashboard' ? 'page' : undefined} onClick={() => setPagina('dashboard')}>
             🏠 Dashboard
           </button>
-          <button onClick={() => setPagina('filhos')}>
+          <button aria-current={pagina === 'filhos' ? 'page' : undefined} onClick={() => setPagina('filhos')}>
             👥 Filhos
           </button>
-          <button onClick={() => setPagina('solicitacoes')}>
+          <button aria-current={pagina === 'solicitacoes' ? 'page' : undefined} onClick={() => setPagina('solicitacoes')}>
             🔔 Solicitações {solicitacoesCadastro.filter(x => x.status === 'pendente').length ? `(${solicitacoesCadastro.filter(x => x.status === 'pendente').length})` : ''}
           </button>
-          <button onClick={() => setPagina('mensalidades')}>
+          <button aria-current={pagina === 'mensalidades' ? 'page' : undefined} onClick={() => setPagina('mensalidades')}>
             💰 Mensalidades
           </button>
-          <button onClick={() => setPagina('giras')}>
+          <button aria-current={pagina === 'giras' ? 'page' : undefined} onClick={() => setPagina('giras')}>
             📅 Giras
           </button>
-          <button onClick={() => setPagina('materiais')}>
+          <button aria-current={pagina === 'materiais' ? 'page' : undefined} onClick={() => setPagina('materiais')}>
             🧳 Materiais
           </button>
-          <button onClick={() => setPagina('avisos')}>
+          <button aria-current={pagina === 'avisos' ? 'page' : undefined} onClick={() => setPagina('avisos')}>
             📢 Avisos
           </button>
-          <button onClick={() => setPagina('estudos')}>
+          <button aria-current={pagina === 'estudos' ? 'page' : undefined} onClick={() => setPagina('estudos')}>
             📚 Estudos
           </button>
-          <button onClick={() => setPagina('sugestoes')}>
+          <button aria-current={pagina === 'sugestoes' ? 'page' : undefined} onClick={() => setPagina('sugestoes')}>
             💡 Sugestões
           </button>
-          <button onClick={() => setPagina('arquivos')}>
+          <button aria-current={pagina === 'arquivos' ? 'page' : undefined} onClick={() => setPagina('arquivos')}>
             ☁️ Arquivos
           </button>
-          <button onClick={() => setPagina('backup')}>
+          <button aria-current={pagina === 'backup' ? 'page' : undefined} onClick={() => setPagina('backup')}>
             💾 Backup
           </button>
         </nav>
@@ -1776,7 +1776,7 @@ function App() {
 
         {pagina === 'dashboard' && (
           <>
-            <section className="kpi-grid">
+            <section className="kpi-grid premium-kpis">
               <button className="kpi-card" onClick={() => setPagina('filhos')}>
                 <span>FILHOS ATIVOS</span>
                 <strong>{resumo.filhos}</strong>
@@ -1810,7 +1810,7 @@ function App() {
               </article>
             </section>
 
-            <section className="card wide">
+            <section className="card wide premium-finance">
               <div className="section-heading">
                 <div>
                   <span className="tag">DESEMPENHO FINANCEIRO</span>
@@ -1837,16 +1837,32 @@ function App() {
               </div>
             </section>
 
+            <section className="card wide premium-chart">
+              <span className="tag">VISÃO FINANCEIRA</span>
+              <h3>Arrecadação dos últimos 6 meses</h3>
+              <div className="chart-legend"><span>■ Previsto</span><span>■ Recebido</span></div>
+              {(() => {
+                const meses = Array.from({length:6}, (_,i) => {
+                  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-5+i);
+                  const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+                  const rows = mensalidades.filter(m => String(m.competencia||'').slice(0,7)===key);
+                  return {key,label:d.toLocaleDateString('pt-BR',{month:'short'}),prev:rows.reduce((a,m)=>a+Number(m.valor||0),0),rec:rows.reduce((a,m)=>a+Number(m.valor_pago||0),0)};
+                });
+                const max = Math.max(1,...meses.map(m=>Math.max(m.prev,m.rec)));
+                return <div className="premium-bars">{meses.map(m=><div className="premium-month" key={m.key}><div className="premium-bar-pair"><div title={dinheiro(m.prev)} style={{height:(m.prev/max*100)+'%'}}/><div title={dinheiro(m.rec)} style={{height:(m.rec/max*100)+'%'}}/></div><small>{m.label}</small><strong>{dinheiro(m.rec)}</strong></div>)}</div>;
+              })()}
+            </section>
+
             <section className="dashboard-detail-grid">
               <article className="card">
                 <span className="tag">PRÓXIMA GIRA</span>
                 {proximaGiraSistema ? (
                   <>
-                    <h3>{giras[0].titulo}</h3>
+                    <h3>{proximaGiraSistema.titulo}</h3>
                     <p className="big">
-                      {dataBR(giras[0].data_gira)} • {String(giras[0].horario || '').slice(0, 5)}
+                      {dataBR(proximaGiraSistema.data_gira)} • {String(proximaGiraSistema.horario || '').slice(0, 5)}
                     </p>
-                    <p>{giras[0].orientacoes || 'Sem orientações cadastradas.'}</p>
+                    <p>{proximaGiraSistema.orientacoes || 'Sem orientações cadastradas.'}</p>
                     <button className="small" onClick={() => setPagina('giras')}>
                       Abrir central da gira
                     </button>
@@ -1887,7 +1903,7 @@ function App() {
                     <div className="mini-row" key={m.id}>
                       <div>
                         <strong>{m.nome || 'Filho da casa'}</strong>
-                        <small>Venceu em {dataBR(m.vencimento)}</small>
+                        <small>{String(m.vencimento || '') < hojeISO() ? 'Venceu em' : 'Vence em'} {dataBR(m.vencimento)}</small>
                       </div>
                       <div className="actions">
                         <strong>
@@ -1980,7 +1996,7 @@ function App() {
                 <h3>Próxima gira</h3>
                 {giras[0] ? (
                   <>
-                    <p><b>{giras[0].titulo}</b> — {dataBR(giras[0].data_gira)}</p>
+                    <p><b>{proximaGiraSistema.titulo}</b> — {dataBR(proximaGiraSistema.data_gira)}</p>
                     <p>{pendenciasConfirmacao.length} filho(s) ainda sem confirmação.</p>
                     <div className="mini-list">
                       {pendenciasConfirmacao.slice(0, 5).map(f => (
@@ -1991,7 +2007,7 @@ function App() {
                               className="button-link small"
                               href={whatsappHref(
                                 f.telefone,
-                                `Olá, ${f.nome}! Lembrando da ${giras[0].titulo} no dia ${dataBR(giras[0].data_gira)}. Por favor, confirme sua presença na Área do Filho.`
+                                `Olá, ${f.nome}! Lembrando da ${proximaGiraSistema.titulo} no dia ${dataBR(proximaGiraSistema.data_gira)}. Por favor, confirme sua presença na Área do Filho.`
                               )}
                               target="_blank"
                               rel="noreferrer"
@@ -2012,13 +2028,13 @@ function App() {
               <h3>Ações rápidas</h3>
               <div className="admin-shortcuts">
                 <button onClick={gerarMensalidadesAgora}>⚡ Gerar mensalidades</button>
-                <button onClick={() => setPagina('filhos')}>👥 Filhos</button>
-                <button onClick={() => setPagina('mensalidades')}>💰 Financeiro</button>
-                <button onClick={() => setPagina('giras')}>📅 Giras</button>
-                <button onClick={() => setPagina('materiais')}>🧳 Materiais</button>
-                <button onClick={() => setPagina('avisos')}>📢 Avisos</button>
-                <button onClick={() => setPagina('estudos')}>📚 Estudos</button>
-                <button onClick={() => setPagina('sugestoes')}>💡 Sugestões</button>
+                <button aria-current={pagina === 'filhos' ? 'page' : undefined} onClick={() => setPagina('filhos')}>👥 Filhos</button>
+                <button aria-current={pagina === 'mensalidades' ? 'page' : undefined} onClick={() => setPagina('mensalidades')}>💰 Financeiro</button>
+                <button aria-current={pagina === 'giras' ? 'page' : undefined} onClick={() => setPagina('giras')}>📅 Giras</button>
+                <button aria-current={pagina === 'materiais' ? 'page' : undefined} onClick={() => setPagina('materiais')}>🧳 Materiais</button>
+                <button aria-current={pagina === 'avisos' ? 'page' : undefined} onClick={() => setPagina('avisos')}>📢 Avisos</button>
+                <button aria-current={pagina === 'estudos' ? 'page' : undefined} onClick={() => setPagina('estudos')}>📚 Estudos</button>
+                <button aria-current={pagina === 'sugestoes' ? 'page' : undefined} onClick={() => setPagina('sugestoes')}>💡 Sugestões</button>
               </div>
             </section>
           </>
@@ -3585,22 +3601,22 @@ function App() {
       </header>
 
       <nav className="menu">
-        <button onClick={() => setPagina('dashboard')}>
+        <button aria-current={pagina === 'dashboard' ? 'page' : undefined} onClick={() => setPagina('dashboard')}>
           🏠 Início
         </button>
-        <button onClick={() => setPagina('historico')}>
+        <button aria-current={pagina === 'historico' ? 'page' : undefined} onClick={() => setPagina('historico')}>
           💰 Mensalidades
         </button>
-        <button onClick={() => setPagina('calendario')}>
+        <button aria-current={pagina === 'calendario' ? 'page' : undefined} onClick={() => setPagina('calendario')}>
           📅 Giras
         </button>
-        <button onClick={() => setPagina('avisos')}>
+        <button aria-current={pagina === 'avisos' ? 'page' : undefined} onClick={() => setPagina('avisos')}>
           📢 Avisos
         </button>
-        <button onClick={() => setPagina('estudos')}>
+        <button aria-current={pagina === 'estudos' ? 'page' : undefined} onClick={() => setPagina('estudos')}>
           📚 Estudos
         </button>
-        <button onClick={() => setPagina('sugestoes')}>
+        <button aria-current={pagina === 'sugestoes' ? 'page' : undefined} onClick={() => setPagina('sugestoes')}>
           💡 Sugestões
         </button>
       </nav>
