@@ -873,3 +873,24 @@ button.kpi-card:hover {
   .public-hero .actions button { width: 100%; }
   .public-page { padding-top: 20px; }
 }
+
+/* Identidade premium: grafite, ouro e verde ancestral */
+:root { --bg:#10110f; --bg-soft:#171915; --card:#1b1e19; --card-2:#242820; --border:#494331; --gold:#dcb96b; --gold-light:#f3dca0; --muted:#bcbdb3; }
+body { background:radial-gradient(ellipse at top right,#29251a 0,transparent 42%),#10110f; }
+.app { width:min(1440px,calc(100% - 48px)); }
+.app > header { border-color:var(--border); padding:24px 0; }
+.app > header h2,.app .card h3 { font-family:Inter,Arial,sans-serif; letter-spacing:-.035em; }
+.app .card,.app .kpi-card,.app .profile-sheet { background:linear-gradient(145deg,#24251e,#171a16); border-color:var(--border); box-shadow:0 8px 26px #0003; }
+.app .card.hero { background:linear-gradient(125deg,#30291b,#19221b); }
+.app .menu button { background:#1d201a; border-color:#403d30; color:#e9d8ae; }
+.app .menu button:hover,.app .menu button[aria-current=page] { background:#dcb96b; color:#15150f; border-color:#dcb96b; }
+.app input,.app select,.app textarea { background:#121510; border-color:#494331; }
+.app th { background:#27271e; } .app td,.app th { border-bottom-color:#36382d; }
+.app .item,.app .list-item,.app .profile-grid > div { background:#171c16; border-color:#3d4233; }
+.app .table-wrap { border-color:var(--border); }
+.public-hero,.public-consult,.public-cta,.login-card { background:linear-gradient(135deg,#30291b,#17251c 75%); border-color:#74603a; }
+button:focus-visible,a:focus-visible { outline:2px solid var(--gold-light); outline-offset:3px; }
+@media(min-width:1050px){ .app:has(> .menu) { padding-left:228px; position:relative; } .app > .menu { position:fixed; top:32px; left:max(24px,calc((100vw - 1440px)/2)); width:204px; max-height:calc(100vh - 64px); overflow:auto; display:flex; flex-direction:column; flex-wrap:nowrap; padding:12px; background:#191c16; border:1px solid #494331; border-radius:18px; } .app > .menu::before { content:'PORTAL • ODÉ LEKE'; color:var(--gold); font-size:11px; font-weight:700; letter-spacing:1.4px; padding:12px 8px 18px; } .app > .menu button { justify-content:flex-start; text-align:left; min-height:43px; flex-shrink:0; } }
+@media(max-width:1049px){ .app > .menu { overflow-x:auto; flex-wrap:nowrap; padding:8px 0; } .app > .menu button { flex-shrink:0; } }
+@media(max-width:760px){ .app { width:calc(100% - 24px); } .app .card { padding:16px; } .app > header { gap:12px; } }
+@media(prefers-reduced-motion:reduce){ * { scroll-behavior:auto!important; transition:none!important; } }
