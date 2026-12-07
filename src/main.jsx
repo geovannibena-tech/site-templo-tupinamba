@@ -1994,7 +1994,7 @@ function App() {
               <article className="card">
                 <span className="tag">🔔 CENTRAL DE PENDÊNCIAS</span>
                 <h3>Próxima gira</h3>
-                {giras[0] ? (
+                {proximaGiraSistema ? (
                   <>
                     <p><b>{proximaGiraSistema.titulo}</b> — {dataBR(proximaGiraSistema.data_gira)}</p>
                     <p>{pendenciasConfirmacao.length} filho(s) ainda sem confirmação.</p>
