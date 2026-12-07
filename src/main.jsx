@@ -3945,4 +3945,13 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+class PortalErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error) { console.error('[Portal] Falha de renderização', error); }
+  render() {
+    if (this.state.failed) return <main className="app"><section className="card"><h2>Não foi possível carregar o portal</h2><p>Seus dados não foram alterados. Tente carregar novamente.</p><button onClick={() => window.location.reload()}>Recarregar portal</button></section></main>;
+    return this.props.children;
+  }
+}
+createRoot(document.getElementById('root')).render(<PortalErrorBoundary><App /></PortalErrorBoundary>)
