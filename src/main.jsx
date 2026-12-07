@@ -46,6 +46,24 @@ const statusMensalidade = (m) => {
 }
 
 
+
+const MODULOS_NOVOS = {
+ financeiro: {table:'templo_financas', title:'Central financeira', fields:[['descricao','Descrição'],['tipo','Tipo',['receita','despesa','doacao']],['valor','Valor','number'],['data','Data','date']]},
+ desenvolvimento: {table:'templo_desenvolvimento',title:'Desenvolvimento mediúnico',fields:[['filho_id','Filho','filhos'],['categoria','Categoria',['Entidades','Obrigações','Evolução','Orientações']],['anotacao','Anotação privada','textarea'],['data','Data','date']]},
+ agendaEspiritual: {table:'templo_agenda',title:'Agenda espiritual',fields:[['nome','Nome'],['tipo','Tipo',['buzios','consulta','ebo']],['data','Data','date'],['horario','Horário','time'],['materiais','Materiais','textarea'],['valor','Valor','number'],['status','Status',['agendado','realizado','cancelado']]]},
+ eventosNovo: {table:'templo_eventos',title:'Central de eventos',fields:[['titulo','Título'],['data','Data','date'],['descricao','Descrição','textarea'],['vagas','Vagas','number']]},
+ inscricoesNovo: {table:'templo_inscricoes',title:'Inscrições administrativas',fields:[['evento_id','Evento','eventos'],['nome','Nome'],['contato','Contato']]}
+}
+function ModuloNovo({tipo,filhos}) {
+ const cfg=MODULOS_NOVOS[tipo];
+ const [rows,setRows]=useState([]), [form,setForm]=useState({}), [erro,setErro]=useState(''), [busy,setBusy]=useState(false), [eventos,setEventos]=useState([]);
+ async function carregar(){const {data,error}=await supabase.from(cfg.table).select('*').order('id');if(error)setErro(error.message);else setRows(data||[]);}
+ useEffect(()=>{carregar();if(tipo==='inscricoesNovo')supabase.from('templo_eventos').select('id,titulo').then(({data,error})=>{if(error)setErro(error.message);else setEventos(data||[])});},[tipo]);
+ async function salvar(e){e.preventDefault();setBusy(true);setErro('');try{let payload={};for(const [k,label,t] of cfg.fields){let v=form[k];if(v!==undefined&&v!=='')payload[k]=t==='number'?Number(v):v;}let q=form.id?supabase.from(cfg.table).update(payload).eq('id',form.id):supabase.from(cfg.table).insert(payload);const {error}=await q;if(error)throw error;setForm({});await carregar();}catch(e){setErro(e.message)}finally{setBusy(false)}}
+ const saldo=rows.reduce((a,r)=>a+(r.tipo==='despesa'?-1:1)*Number(r.valor||0),0);
+ return <section className="card wide"><span className="tag">GESTÃO ODÉ LEKE</span><h2>{cfg.title}</h2>{tipo==='financeiro'&&<h3>Saldo dos lançamentos: {dinheiro(saldo)}</h3>}<form onSubmit={salvar} style={{display:'grid',gap:12}}>{cfg.fields.map(([k,label,t])=><label key={k}>{label}{Array.isArray(t)||t==='filhos'||t==='eventos'?<select required value={form[k]||''} onChange={e=>setForm({...form,[k]:e.target.value})}><option value="">Selecione</option>{(Array.isArray(t)?t.map(v=>({id:v,nome:v})):t==='filhos'?filhos:eventos.map(v=>({id:v.id,nome:v.titulo}))).map(v=><option key={v.id} value={v.id}>{v.nome}</option>)}</select>:t==='textarea'?<textarea value={form[k]||''} onChange={e=>setForm({...form,[k]:e.target.value})}/>:<input required={!['horario','contato','valor'].includes(k)||tipo==='financeiro'} type={t||'text'} min={t==='number'?0:undefined} step={k==='valor'?'0.01':undefined} value={form[k]??''} onChange={e=>setForm({...form,[k]:e.target.value})}/>}</label>)}<button disabled={busy}>{form.id?'Salvar alteração':'Cadastrar'}</button>{form.id&&<button type="button" onClick={()=>setForm({})}>Cancelar edição</button>}</form>{erro&&<p role="alert">{erro}</p>}<h3>Registros</h3>{rows.map(r=><article key={r.id} style={{borderBottom:'1px solid #62502c',padding:'12px 0'}}>{cfg.fields.map(([k,label])=><p key={k}>{label}: {k==='filho_id'?filhos.find(f=>f.id===r[k])?.nome||'Filho':k==='evento_id'?eventos.find(f=>f.id===r[k])?.titulo||'Evento':String(r[k]??'—')}</p>)}<button onClick={()=>setForm(r)}>Editar</button>{tipo==='inscricoesNovo'&&<button onClick={async()=>{const {error}=await supabase.from(cfg.table).update({presente:!r.presente}).eq('id',r.id);if(error)setErro(error.message);else carregar()}}>{r.presente?'Presença confirmada':'Confirmar presença'}</button>}</article>)}</section>
+}
+
 const CARGOS_PADRAO = [
   'Médium em Desenvolvimento',
   'Médium de Trabalho',
@@ -1766,6 +1784,7 @@ function App() {
           <button aria-current={pagina === 'arquivos' ? 'page' : undefined} onClick={() => setPagina('arquivos')}>
             ☁️ Arquivos
           </button>
+          {Object.entries(MODULOS_NOVOS).map(([k,v])=><button key={k} aria-current={pagina===k?'page':undefined} onClick={()=>setPagina(k)}>{v.title}</button>)}
           <button aria-current={pagina === 'notificacoes' ? 'page' : undefined} onClick={() => setPagina('notificacoes')}>🔔 Central de notificações</button>
           <button aria-current={pagina === 'backup' ? 'page' : undefined} onClick={() => setPagina('backup')}>
             💾 Backup
@@ -1775,6 +1794,7 @@ function App() {
         {erro && <div className="alert error">{erro}</div>}
         {msg && <div className="alert">{msg}</div>}
 
+        {MODULOS_NOVOS[pagina] && <ModuloNovo key={pagina} tipo={pagina} filhos={filhos}/>}
         {pagina === 'notificacoes' && (
           <section className="card wide">
             <span className="tag">CENTRAL DE NOTIFICAÇÕES</span><h3>Acompanhe o templo</h3>
