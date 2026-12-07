@@ -255,10 +255,11 @@ function App() {
   useEffect(() => {
     if (!supabase) return
 
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      if (!data.session) setLoading(false)
-    })
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) setErro(error.message)
+      setSession(data?.session || null)
+      if (!data?.session) setLoading(false)
+    }).catch(e => { setErro(e.message); setLoading(false) })
 
     const { data: { subscription } } =
       supabase.auth.onAuthStateChange((_event, s) => {
@@ -275,7 +276,7 @@ function App() {
   useEffect(() => {
     if (!session?.user?.id) return
     carregarTudo()
-  }, [session])
+  }, [session?.user?.id])
 
   useEffect(() => {
     if (!supabase || session) return
@@ -1691,6 +1692,18 @@ function App() {
           </div>
           <button className="ghost" onClick={() => setPublicSecao('login')}>Área do Filho</button>
         </footer>
+      </main>
+    )
+  }
+
+  if (!loading && !perfil && session) {
+    return (
+      <main className="app">
+        <div className="loading-box">
+          <p>{erro || 'Não foi possível carregar seu perfil.'}</p>
+          <button onClick={carregarTudo}>Tentar novamente</button>
+          <button className="ghost" onClick={sair}>Sair</button>
+        </div>
       </main>
     )
   }
