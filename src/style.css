@@ -894,3 +894,33 @@ button:focus-visible,a:focus-visible { outline:2px solid var(--gold-light); outl
 @media(max-width:1049px){ .app > .menu { overflow-x:auto; flex-wrap:nowrap; padding:8px 0; } .app > .menu button { flex-shrink:0; } }
 @media(max-width:760px){ .app { width:calc(100% - 24px); } .app .card { padding:16px; } .app > header { gap:12px; } }
 @media(prefers-reduced-motion:reduce){ * { scroll-behavior:auto!important; transition:none!important; } }
+
+/* Premium dashboard — gold cards, charcoal surfaces */
+body {background:#111113;}
+.app .card,.app .profile-sheet {background:#202023;border-color:#303034;border-radius:16px;}
+.app > .menu {background:#19191c;border-color:#303034;}
+.app .menu button {background:transparent;border-color:transparent;color:#c8c8cc;}
+.app .menu button[aria-current=page] {background:#f4d67e;color:#191713;}
+.app .premium-kpis {gap:14px;}
+.app .premium-kpis .kpi-card {position:relative;overflow:hidden;min-height:144px;background:linear-gradient(125deg,#ffcc58,#e9a832);border:0;color:#211a0c;text-align:left;align-items:flex-start;}
+.app .premium-kpis .kpi-card:nth-child(even){background:linear-gradient(125deg,#fff0b5,#e9d28a);}
+.app .premium-kpis .kpi-card::after{content:'↗';position:absolute;right:14px;top:14px;border:1px solid #29200d33;border-radius:8px;padding:3px 7px;font-size:16px;}
+.app .premium-kpis .kpi-card span,.app .premium-kpis .kpi-card strong,.app .premium-kpis .kpi-card small{color:#211a0c!important;}
+.app .premium-kpis .kpi-card strong{font-family:Inter,Arial,sans-serif;font-size:clamp(19px,2vw,30px);letter-spacing:-1px;}
+.app .premium-kpis .kpi-card span{padding-right:20px;font-size:10px;}
+.app .premium-finance .progress{background:#343438;border-color:#414145;}
+.app .premium-finance .progress-bar{background:linear-gradient(90deg,#c58b28,#ffe49a);}
+.premium-chart .chart-legend{display:flex;gap:18px;color:#f7d575;font-size:12px;margin:12px 0;}
+.premium-chart .chart-legend span+span{color:#fff0b5;}
+.premium-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:12px 0;}
+.premium-month{min-width:0;display:grid;gap:8px;text-align:center;}
+.premium-bar-pair{height:180px;display:flex;align-items:flex-end;justify-content:center;gap:5px;background:repeating-linear-gradient(to top,transparent 0,transparent 44px,#ffffff12 44px,#ffffff12 45px);border-bottom:1px solid #45454a;}
+.premium-bar-pair>div{width:32%;max-width:36px;background:linear-gradient(#ffd66b,#c88b24);border-radius:5px 5px 0 0;}
+.premium-bar-pair>div+div{background:linear-gradient(#fff4c6,#e3c36e);}
+.premium-month small{color:#bcbcc2;text-transform:uppercase;}
+.premium-month strong{font-size:11px;overflow-wrap:anywhere;}
+.app .dashboard-detail-grid{align-items:start;}
+.app .mini-row{border-color:#343438;}
+.app .card.hero{background:linear-gradient(125deg,#f8db87,#b98630);color:#20190e;}
+.app .card.hero h3,.app .card.hero .big,.app .card.hero .tag,.app .card.hero p{color:#20190e;}
+@media(max-width:760px){.app .premium-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.app .premium-kpis .kpi-card{min-height:116px;padding:12px;}.app .premium-kpis .kpi-card strong{font-size:20px;}.premium-bars{gap:5px;}.premium-bar-pair{height:120px;}.premium-month strong{font-size:9px;}.app>.menu{position:sticky;top:0;z-index:20;background:#111113;padding:8px 0;}}
