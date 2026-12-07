@@ -1766,6 +1766,7 @@ function App() {
           <button aria-current={pagina === 'arquivos' ? 'page' : undefined} onClick={() => setPagina('arquivos')}>
             ☁️ Arquivos
           </button>
+          <button aria-current={pagina === 'notificacoes' ? 'page' : undefined} onClick={() => setPagina('notificacoes')}>🔔 Central de notificações</button>
           <button aria-current={pagina === 'backup' ? 'page' : undefined} onClick={() => setPagina('backup')}>
             💾 Backup
           </button>
@@ -1773,6 +1774,18 @@ function App() {
 
         {erro && <div className="alert error">{erro}</div>}
         {msg && <div className="alert">{msg}</div>}
+
+        {pagina === 'notificacoes' && (
+          <section className="card wide">
+            <span className="tag">CENTRAL DE NOTIFICAÇÕES</span><h3>Acompanhe o templo</h3>
+            <div className="list">
+              <div className="list-item"><div><strong>Solicitações de cadastro</strong><p>{solicitacoesCadastro.filter(x=>x.status==='pendente').length} aguardando aprovação</p></div><button onClick={()=>setPagina('solicitacoes')}>Abrir</button></div>
+              <div className="list-item"><div><strong>Mensalidades atrasadas</strong><p>{mensalidades.filter(m=>['Atrasado','Parcial / Atrasado'].includes(statusMensalidade(m))).length} lançamento(s)</p></div><button onClick={()=>setPagina('mensalidades')}>Abrir</button></div>
+              <div className="list-item"><div><strong>Aniversariantes do mês</strong><p>{aniversariantesMes.length} filho(s)</p></div><button onClick={()=>setPagina('filhos')}>Abrir</button></div>
+              <div className="list-item"><div><strong>Próxima gira</strong><p>{proximaGiraSistema?.titulo || 'Nenhuma gira futura'} • {dataBR(proximaGiraSistema?.data_gira)}</p></div><button onClick={()=>setPagina('giras')}>Abrir</button></div>
+            </div>
+          </section>
+        )}
 
         {pagina === 'dashboard' && (
           <>
@@ -3623,6 +3636,13 @@ function App() {
 
       {pagina === 'dashboard' && (
         <>
+          <section className="card hero" style={{borderRadius:24,padding:24,marginBottom:18}}>
+            <span className="tag">CARTEIRA DIGITAL • ODÉ LEKE</span>
+            <div style={{display:'flex',alignItems:'center',gap:18,flexWrap:'wrap'}}>
+              <div aria-hidden="true" style={{width:64,height:64,borderRadius:'50%',display:'grid',placeItems:'center',background:'#20190e',color:'#f8db87',fontSize:24,fontWeight:700}}>{String(perfil.nome||'M').trim().split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</div>
+              <div><h3 style={{margin:'0 0 6px'}}>{perfil.nome}</h3><p style={{margin:0}}>{perfil.cargo || 'Membro'} • {perfil.ativo ? 'Ativo' : 'Inativo'}</p><p style={{margin:'6px 0 0'}}>Ingresso: {dataBR(perfil.data_entrada)}</p></div>
+            </div>
+          </section>
           <section className="grid">
             <article className="card hero">
               <span className="tag">PRÓXIMA GIRA</span>
